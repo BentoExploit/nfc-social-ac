@@ -22,7 +22,8 @@
     role: 'BS Information Technology Student • Mapua University Makati',
     org: 'Mapua University Makati',
     email: 'hercang08@gmail.com',
-    portfolioUrl: 'https://hercang.github.io/ANG-portfolio/',
+    cardUrl: 'https://bentoexploit.github.io/nfc-social-ac/',
+    portfolioUrl: 'https://bentoexploit.github.io/Bento-Porfolio/',
     discordUsername: 'goodboibento',
     quotes: [
       '"Zero cursed energy. Maximum downforce. No limiter."',
@@ -86,8 +87,8 @@
         id: 'discord',
         name: 'Discord',
         tag: 'TEAM COMMS',
-        subtitle: 'goodboibento • discord.gg/YT4cBFyk',
-        url: 'https://discord.gg/YT4cBFyk',
+        subtitle: 'goodboibento • tap to copy & open',
+        url: 'https://discord.com/app',
         color: '#5865F2',
         icon: 'discord',
         copyValue: 'goodboibento',
@@ -605,7 +606,10 @@
       mainLink.href = safeHref;
       mainLink.target = '_blank';
       mainLink.rel = 'noopener noreferrer';
-      mainLink.addEventListener('click', (e) => fireInteraction(e, false));
+      mainLink.addEventListener('click', (e) => {
+        fireInteraction(e, false);
+        if (item.copyValue) copyText(item.copyValue, `Copied Discord ID: ${item.copyValue} — add me!`);
+      });
 
       const iconBox = document.createElement('span');
       iconBox.className = 'social-icon-box';
@@ -746,9 +750,7 @@
     if (!canDownload()) return;
     fireInteraction(evt, false);
 
-    const cardUrl = window.location.href.startsWith('http')
-      ? window.location.href
-      : PROFILE.portfolioUrl;
+    const cardUrl = PROFILE.cardUrl;
 
     const lines = [
       'BEGIN:VCARD',
@@ -1109,14 +1111,12 @@
    * 10. QR PASS MODAL CONTROLLER
    * ========================================================================= */
   const getQrTargets = () => {
-    const liveCardUrl = window.location.href.startsWith('http')
-      ? window.location.href
-      : PROFILE.portfolioUrl;
+    const liveCardUrl = PROFILE.cardUrl;
     return [
       { key: 'card', label: 'Card', url: liveCardUrl },
       { key: 'tiktok', label: 'TikTok', url: PROFILE.socials.find((s) => s.id === 'tiktok').url },
       { key: 'spotify', label: 'Spotify', url: PROFILE.socials.find((s) => s.id === 'spotify').url },
-      { key: 'discord', label: 'Discord', url: PROFILE.socials.find((s) => s.id === 'discord').url },
+      { key: 'instagram', label: 'Instagram', url: PROFILE.socials.find((s) => s.id === 'instagram').url },
       { key: 'portfolio', label: 'Portfolio', url: PROFILE.portfolioUrl }
     ];
   };
@@ -1271,7 +1271,7 @@
 
     document.getElementById('dock-copy').addEventListener('click', (e) => {
       fireInteraction(e, false);
-      const url = window.location.href.startsWith('http') ? window.location.href : PROFILE.portfolioUrl;
+      const url = PROFILE.cardUrl;
       copyText(url, 'Card URL copied to clipboard');
     });
 
