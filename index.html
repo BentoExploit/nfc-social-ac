@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#07080d">
   <meta name="color-scheme" content="dark">
-  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="referrer" content="no-referrer">
+  <meta name="format-detection" content="telephone=no">
   <meta name="description" content="Herc Ceejay Ang (@hcdang) — APEX RESTRICTION // CAR #00 NFC Digital Card & Interactive Social Hub.">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests; require-trusted-types-for 'script'; trusted-types 'none'">
   <title>Herc Ceejay Ang // CAR #00 — APEX RESTRICTION</title>
   <link rel="canonical" href="https://bentoexploit.github.io/nfc-social-ac/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -17,9 +18,7 @@
   <meta property="og:description" content="Tap. Connect. Socials, portfolio and one-tap contact save — all in one card.">
   <meta property="og:url" content="https://bentoexploit.github.io/nfc-social-ac/">
   <meta name="twitter:card" content="summary">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="fonts.css">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
@@ -66,7 +65,9 @@
   <!-- Main Mobile-First Tactical Cockpit -->
   <main class="cockpit-shell" id="main-cockpit">
     <!-- Hero Driver / Sorcerer Killer Card -->
-    <section class="card hero-card rgb-frame" aria-labelledby="driver-name">
+    <section class="card hero-card rgb-frame" id="hero-card" aria-labelledby="driver-name">
+      <span class="holo-sheen" aria-hidden="true"></span>
+      <span class="hero-scan" aria-hidden="true"></span>
       <!-- 15-LED F1 Steering Wheel RPM Shift-Light Bar -->
       <div class="rpm-bar" id="rpm-bar" aria-hidden="true">
         <span class="rpm-led rpm-led--green"></span>
@@ -102,10 +103,25 @@
         </button>
 
         <div class="identity-meta">
-          <h1 id="driver-name" class="driver-name">HERC CEEJAY ANG</h1>
+          <h1 id="driver-name" class="driver-name" data-text="HERC CEEJAY ANG">HERC CEEJAY ANG</h1>
           <p class="driver-handle">@hcdang <span class="divider-dot" aria-hidden="true">•</span> BS IT MAKATI</p>
           <p class="driver-role">Ex-Media Coverage Head &amp; Project Comm · Mapúa ICTC</p>
         </div>
+      </div>
+
+      <!-- Live Pit-Wall Status Row -->
+      <div class="status-row">
+        <span class="status-chip status-chip--open">
+          <span class="status-dot" aria-hidden="true"></span>
+          OPEN TO COLLABS
+        </span>
+        <span class="status-chip status-chip--clock">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+          MNL <time id="mnl-clock">--:--</time>
+        </span>
       </div>
 
       <!-- Interactive Team Radio / Toji Quote Line -->
@@ -133,6 +149,13 @@
         <p class="stat-drawer-text" id="stat-drawer-text"></p>
       </div>
     </section>
+
+    <!-- Skill Ticker Marquee -->
+    <div class="ticker" aria-label="Skills and focus areas">
+      <ul class="ticker-track" id="ticker-track">
+        <li>WEB DEV</li><li>CTF &amp; SECURITY</li><li>MEDIA COVERAGE</li><li>PROJECT COMMS</li><li>UI MOTION</li><li>BSIT @ MAPÚA</li><li>FRONT-END</li><li>PHOTO &amp; FILM</li>
+      </ul>
+    </div>
 
     <!-- 3-Tab Tactical Navigation -->
     <nav class="tab-nav" aria-label="Card sections">
@@ -192,7 +215,7 @@
           </span>
         </button>
 
-        <a id="garage-email-link" class="dossier-card" href="mailto:hercang08@gmail.com">
+        <a id="garage-email-link" class="dossier-card" href="#garage-email-link">
           <span class="dossier-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <rect x="3" y="5" width="18" height="14" rx="2"/>
@@ -201,7 +224,7 @@
           </span>
           <span class="dossier-body">
             <span class="dossier-kicker">DIRECT MAIL</span>
-            <span class="dossier-label">hercang08@gmail.com</span>
+            <span class="dossier-label" id="garage-email-label">Tap to reveal email</span>
           </span>
         </a>
 
@@ -319,15 +342,31 @@
         </summary>
         <div class="security-body">
           <ul class="audit-list">
-            <li><strong>Strict External CSP:</strong> <code>script-src 'self'</code> with zero inline scripts, zero <code>eval</code>, and zero external JS CDNs.</li>
-            <li><strong>Zero Unsafe DOM Sinks:</strong> All UI nodes and SVGs built purely via <code>createElement</code>, <code>createElementNS</code>, and <code>textContent</code>.</li>
-            <li><strong>Immutable Frozen Links:</strong> Deep <code>Object.freeze()</code> profile data; visitor editor and <code>localStorage</code> link overrides removed.</li>
-            <li><strong>Protocol &amp; Tab Hardening:</strong> HTTPS-only allowlisting plus <code>rel="noopener noreferrer"</code> on every external link.</li>
-            <li><strong>Safe Offline vCard &amp; QR:</strong> RFC 6350 field escaping, <code>URL.revokeObjectURL()</code> cleanup, and pure-JS ISO-18004 QR generation with zero private PII.</li>
+            <li><strong>Strict CSP, Self Only:</strong> <code>default-src 'none'</code>; scripts, styles and fonts load only from this site. No inline scripts, no <code>eval</code>, no CDNs.</li>
+            <li><strong>Trusted Types Enforced:</strong> <code>require-trusted-types-for 'script'</code> makes the browser block every HTML-injection (DOM XSS) sink.</li>
+            <li><strong>Anti-Clickjacking:</strong> the card refuses to run inside a foreign frame, so it can't be overlaid by a malicious site.</li>
+            <li><strong>Zero Third Parties:</strong> fonts are self-hosted. No trackers, analytics, cookies or outbound requests, and <code>no-referrer</code> on every link.</li>
+            <li><strong>Immutable Links:</strong> deep-frozen profile data with HTTPS-only allowlisting and <code>rel="noopener noreferrer"</code>. Visitors can't alter or inject links.</li>
+            <li><strong>Anti-Scraping Email:</strong> the address isn't in the page source; it's assembled only when a real visitor taps it.</li>
+            <li><strong>Safe Offline vCard &amp; QR:</strong> RFC 6350 field escaping, <code>URL.revokeObjectURL()</code> cleanup and pure-JS QR generation.</li>
           </ul>
         </div>
       </details>
     </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <div class="footer-flag" aria-hidden="true"></div>
+      <p class="footer-line">TAP · CONNECT · RACE</p>
+      <p class="footer-meta">© <span id="year">2026</span> Herc Ceejay Ang <span class="divider-dot" aria-hidden="true">•</span> CAR #00</p>
+      <p class="footer-secure">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        HTTPS · STRICT CSP · ZERO TRACKERS
+      </p>
+    </footer>
   </main>
 
   <!-- Sticky Bottom Tactical Pit-Dock -->

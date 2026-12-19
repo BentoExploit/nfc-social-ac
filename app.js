@@ -2,6 +2,17 @@
   'use strict';
 
   /* =========================================================================
+   * 0. ANTI-CLICKJACKING FRAME GUARD
+   * GitHub Pages can't send X-Frame-Options / frame-ancestors headers, so the
+   * card refuses to render inside any foreign frame and breaks out instead.
+   * ========================================================================= */
+  if (window.top !== window.self) {
+    document.documentElement.replaceChildren();
+    try { window.top.location.replace(window.self.location.href); } catch { /* cross-origin: stay blank */ }
+    return;
+  }
+
+  /* =========================================================================
    * 1. IMMUTABLE PROFILE & LOCKED SOCIAL CONFIGURATION (READ-ONLY)
    * ========================================================================= */
   const deepFreeze = (obj) => {
@@ -21,7 +32,8 @@
     handle: '@hcdang',
     role: 'BS Information Technology Student • Mapua University Makati',
     org: 'Mapua University Makati',
-    email: 'hercang08@gmail.com',
+    // Split to keep the address out of the raw source (deters email scrapers)
+    emailParts: ['hercang08', 'gmail', 'com'],
     cardUrl: 'https://bentoexploit.github.io/nfc-social-ac/',
     portfolioUrl: 'https://bentoexploit.github.io/Bento-Porfolio/',
     discordUsername: 'goodboibento',
@@ -87,7 +99,7 @@
         id: 'discord',
         name: 'Discord',
         tag: 'TEAM COMMS',
-        subtitle: 'goodboibento • tap to copy & open',
+        subtitle: 'goodboibento',
         url: 'https://discord.com/app',
         color: '#5865F2',
         icon: 'discord',
@@ -124,6 +136,7 @@
    * 2. SECURITY & SANITIZATION HELPERS
    * ========================================================================= */
   const SVG_NS = 'http://www.w3.org/2000/svg';
+  const getEmail = () => `${PROFILE.emailParts[0]}@${PROFILE.emailParts[1]}.${PROFILE.emailParts[2]}`;
   const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const sanitizeHttpsUrl = (raw) => {
@@ -760,7 +773,7 @@
       `NICKNAME:${sanitizeVcfField(PROFILE.handle)}`,
       `ORG:${sanitizeVcfField(PROFILE.org)}`,
       `TITLE:${sanitizeVcfField(PROFILE.role)}`,
-      `EMAIL;TYPE=INTERNET:${sanitizeVcfField(PROFILE.email)}`,
+      `EMAIL;TYPE=INTERNET:${sanitizeVcfField(getEmail())}`,
       `URL;TYPE=PORTFOLIO:${sanitizeVcfField(PROFILE.portfolioUrl)}`,
       `URL;TYPE=NFC:${sanitizeVcfField(cardUrl)}`,
       `NOTE:${sanitizeVcfField('Discord: ' + PROFILE.discordUsername + ' | TikTok: @jc.s_film | IG: @cejg_haha')}`,
@@ -1378,6 +1391,153 @@
   };
 
   /* =========================================================================
+   * 11b. DESIGN ENHANCEMENTS (tilt, spotlight, clock, ticker, reveal, livery)
+   * ========================================================================= */
+  const LIVERIES = Object.freeze(['zenin', 'circuit', 'titanium']);
+  const LIVERY_KEY = 'hcdang-livery';
+
+  const restoreLivery = () => {
+    let saved = null;
+    try { saved = localStorage.getItem(LIVERY_KEY); } catch { /* storage blocked */ }
+    if (!LIVERIES.includes(saved)) return; // strict allowlist: ignore anything tampered
+    document.documentElement.setAttribute('data-livery', saved);
+    document.querySelectorAll('[data-livery-pick]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(b.dataset.liveryPick === saved));
+    });
+  };
+
+  const watchLivery = () => {
+    new MutationObserver(() => {
+      const v = document.documentElement.getAttribute('data-livery');
+      if (!LIVERIES.includes(v)) return;
+      try { localStorage.setItem(LIVERY_KEY, v); } catch { /* storage blocked */ }
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-livery'] });
+  };
+
+  const initEmailLink = () => {
+    const link = document.getElementById('garage-email-link');
+    const label = document.getElementById('garage-email-label');
+    if (!link || !label) return;
+    const reveal = () => {
+      const email = getEmail();
+      link.href = `mailto:${email}`;
+      label.textContent = email;
+    };
+    // Reveal on first real interaction only; bots that never interact never see it
+    ['pointerenter', 'focus', 'touchstart'].forEach((evt) => {
+      link.addEventListener(evt, reveal, { once: true, passive: true });
+    });
+    link.addEventListener('click', (e) => {
+      if (!link.href.startsWith('mailto:')) {
+        e.preventDefault();
+        reveal();
+        window.location.href = link.href;
+      }
+      fireInteraction(e, false);
+    });
+  };
+
+  const initHeroTilt = () => {
+    const card = document.getElementById('hero-card');
+    if (!card || REDUCED_MOTION || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    let raf = 0;
+    const apply = (px, py) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        card.style.setProperty('--tilt-x', `${(0.5 - py) * 7}deg`);
+        card.style.setProperty('--tilt-y', `${(px - 0.5) * 9}deg`);
+        card.style.setProperty('--sheen-x', `${px * 100}%`);
+        card.style.setProperty('--sheen-y', `${py * 100}%`);
+      });
+    };
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      apply((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+      card.classList.add('is-tilting');
+    });
+    card.addEventListener('pointerleave', () => {
+      card.classList.remove('is-tilting');
+      apply(0.5, 0.5);
+    });
+  };
+
+  const initSpotlight = () => {
+    document.addEventListener('pointermove', (e) => {
+      const target = e.target instanceof Element ? e.target.closest('.social-card, .dossier-card, .vault-card') : null;
+      if (!target) return;
+      const r = target.getBoundingClientRect();
+      target.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      target.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }, { passive: true });
+  };
+
+  const initClock = () => {
+    const out = document.getElementById('mnl-clock');
+    if (!out) return;
+    let fmt;
+    try {
+      fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Manila', hour: '2-digit', minute: '2-digit', hour12: false });
+    } catch { return; }
+    const tick = () => {
+      const now = new Date();
+      out.textContent = fmt.format(now);
+      out.dateTime = now.toISOString();
+    };
+    tick();
+    setInterval(tick, 15000);
+  };
+
+  const initTicker = () => {
+    const track = document.getElementById('ticker-track');
+    if (!track) return;
+    // Duplicate items once for a seamless loop (clones hidden from screen readers)
+    Array.from(track.children).forEach((li) => {
+      const clone = li.cloneNode(true);
+      clone.setAttribute('aria-hidden', 'true');
+      track.appendChild(clone);
+    });
+  };
+
+  const initReveal = () => {
+    const nodes = document.querySelectorAll('.hero-card, .ticker, .tab-nav, .social-card, .dossier-card, .vault-card, .site-footer');
+    if (REDUCED_MOTION || !('IntersectionObserver' in window)) return;
+    nodes.forEach((n, i) => {
+      n.classList.add('reveal');
+      n.style.setProperty('--reveal-delay', `${Math.min(i, 10) * 55}ms`);
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          en.target.classList.add('is-visible');
+          io.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -6% 0px' });
+    nodes.forEach((n) => io.observe(n));
+    // Panels hidden at load become visible later: reveal their cards on tab switch
+    document.querySelectorAll('[role="tab"]').forEach((t) => t.addEventListener('click', () => {
+      setTimeout(() => document.querySelectorAll('.tab-panel:not([hidden]) .reveal').forEach((n) => n.classList.add('is-visible')), 30);
+    }));
+  };
+
+  const initNameGlitch = () => {
+    const name = document.getElementById('driver-name');
+    const crest = document.getElementById('crest-btn');
+    if (!name || !crest) return;
+    crest.addEventListener('click', () => {
+      name.classList.remove('is-glitching');
+      void name.offsetWidth;
+      name.classList.add('is-glitching');
+    });
+    name.addEventListener('animationend', () => name.classList.remove('is-glitching'));
+  };
+
+  const initYear = () => {
+    const y = document.getElementById('year');
+    if (y) y.textContent = String(new Date().getFullYear());
+  };
+
+  /* =========================================================================
    * 12. BOOTSTRAP
    * ========================================================================= */
   renderSocialGrid();
@@ -1388,4 +1548,14 @@
   revRpmBar(4, false);
   requestAnimationFrame(renderStream);
   runBootIntro();
+  restoreLivery();
+  watchLivery();
+  initEmailLink();
+  initHeroTilt();
+  initSpotlight();
+  initClock();
+  initTicker();
+  initReveal();
+  initNameGlitch();
+  initYear();
 })();
