@@ -129,6 +129,44 @@
         desc: 'Continuous telemetry stream engineered for mobile NFC speed and zero lag.',
         icon: 'chain'
       }
+    ],
+    projects: [
+      {
+        id: 'bento-portfolio',
+        name: 'Bento-Porfolio',
+        badge: 'FEATURED',
+        desc: 'Interactive 3D portfolio & motion showcase',
+        url: 'https://bentoexploit.github.io/Bento-Porfolio/',
+        tags: ['3D', 'JS', 'LIVE'],
+        color: '#ff1e56'
+      },
+      {
+        id: 'nfc-social-ac',
+        name: 'nfc-social-ac',
+        badge: 'THIS CARD',
+        desc: 'This hardened F1 × Toji NFC digital card & offline PWA',
+        url: 'https://github.com/BentoExploit/nfc-social-ac',
+        tags: ['PWA', 'CSP', 'NFC'],
+        color: '#14f195'
+      },
+      {
+        id: 'accessible-gallery',
+        name: 'ANG-Own-Accessible-Photo-Gal',
+        badge: 'A11Y LAB',
+        desc: 'Keyboard-first accessible photo gallery',
+        url: 'https://bentoexploit.github.io/ANG-Own-Accessible-Photo-Gal/',
+        tags: ['A11Y', 'UI', 'LIVE'],
+        color: '#00e5ff'
+      },
+      {
+        id: 'responsive-stylesheet',
+        name: 'ANG_Responsive_Stylsheet',
+        badge: 'CSS LAB',
+        desc: 'Responsive layout & stylesheet engineering lab',
+        url: 'https://bentoexploit.github.io/ANG_Responsive_Stylsheet/',
+        tags: ['CSS', 'RWD', 'LIVE'],
+        color: '#c056ff'
+      }
     ]
   });
 
@@ -220,11 +258,22 @@
     speedMultiplier: 1.6,
     quoteIndex: 0,
     activeStat: null,
+    activeTab: 'grid',
+    passFlipped: true,
     eqPlaying: false,
     eqInterval: null,
     audioCtx: null,
     qrTargetKey: 'card',
     surgeEnergy: 0
+  };
+
+  const haptic = (ms = 10) => {
+    if (REDUCED_MOTION) return;
+    try {
+      navigator.vibrate?.(ms);
+    } catch {
+      /* ignore unsupported haptic environments */
+    }
   };
 
   const getAudioCtx = () => {
@@ -530,9 +579,7 @@
     playBladeTurboSfx(intense);
     triggerStreamSurge(x, y, intense ? 1.5 : 0.7);
     revRpmBar(intense ? 15 : 10, intense);
-    if (navigator.vibrate) {
-      navigator.vibrate(intense ? [18, 22, 24] : 10);
-    }
+    haptic(intense ? [18, 22, 24] : 10);
   };
 
   /* =========================================================================
@@ -753,6 +800,62 @@
       });
 
       mount.appendChild(btn);
+    }
+  };
+
+  const renderProjects = () => {
+    const mount = document.getElementById('project-grid');
+    if (!mount) return;
+    mount.replaceChildren();
+
+    for (const proj of PROFILE.projects) {
+      const card = document.createElement('a');
+      card.className = 'project-card';
+      card.href = sanitizeHttpsUrl(proj.url);
+      card.target = '_blank';
+      card.rel = 'noopener noreferrer';
+      card.style.setProperty('--brand-color', proj.color);
+      card.addEventListener('click', (e) => fireInteraction(e, false));
+
+      const head = document.createElement('span');
+      head.className = 'project-head';
+
+      const name = document.createElement('span');
+      name.className = 'project-name';
+      name.textContent = proj.name;
+
+      const badge = document.createElement('span');
+      badge.className = 'project-badge';
+      badge.textContent = proj.badge;
+
+      head.append(name, badge);
+
+      const desc = document.createElement('span');
+      desc.className = 'project-desc';
+      desc.textContent = proj.desc;
+
+      const meta = document.createElement('span');
+      meta.className = 'project-meta';
+
+      const tags = document.createElement('span');
+      tags.className = 'project-tags';
+      for (const t of proj.tags) {
+        const tag = document.createElement('span');
+        tag.className = 'project-tag';
+        tag.textContent = t;
+        tags.appendChild(tag);
+      }
+
+      const arrow = document.createElement('span');
+      arrow.className = 'ext-arrow';
+      arrow.setAttribute('aria-hidden', 'true');
+      const arrowSvg = svgEl('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'aria-hidden': 'true' });
+      arrowSvg.appendChild(svgEl('path', { d: 'M7 17 17 7M9 7h8v8' }));
+      arrow.appendChild(arrowSvg);
+
+      meta.append(tags, arrow);
+      card.append(head, desc, meta);
+      mount.appendChild(card);
     }
   };
 
@@ -1176,6 +1279,9 @@
   /* =========================================================================
    * 11. TAB SWITCHING, HERO INTERACTIONS, CONTROLS & BOOT SEQUENCE
    * ========================================================================= */
+  const TAB_ORDER = Object.freeze(['grid', 'garage', 'telemetry']);
+  let activateTab = () => {};
+
   const initTabs = () => {
     const tabBtns = Array.from(document.querySelectorAll('[role="tab"]'));
     const panels = {
@@ -1184,7 +1290,10 @@
       telemetry: document.getElementById('panel-telemetry')
     };
 
-    const activateTab = (targetKey, evt) => {
+    activateTab = (targetKey, evt) => {
+      if (!TAB_ORDER.includes(targetKey)) return;
+      state.activeTab = targetKey;
+
       const updateDom = () => {
         for (const btn of tabBtns) {
           const isMatch = btn.dataset.tab === targetKey;
@@ -1193,9 +1302,15 @@
         for (const [key, panel] of Object.entries(panels)) {
           panel.hidden = key !== targetKey;
         }
+        const activePanel = panels[targetKey];
+        if (activePanel) {
+          activePanel.querySelectorAll('.reveal').forEach((n) => n.classList.add('is-visible'));
+        }
       };
 
       if (evt) fireInteraction(evt, false);
+      else haptic(10);
+
       if (typeof document.startViewTransition === 'function' && !REDUCED_MOTION) {
         document.startViewTransition(updateDom);
       } else {
@@ -1245,6 +1360,151 @@
     timers.push(setTimeout(finish, 820));
   };
 
+  const setPassFlipped = (flipped) => {
+    state.passFlipped = Boolean(flipped);
+    const card = document.getElementById('pass-card');
+    const flipBtn = document.getElementById('pass-flip-btn');
+    const flipLabel = document.getElementById('pass-flip-label');
+    if (card) {
+      card.classList.toggle('is-flipped', state.passFlipped);
+      const front = card.querySelector('.pass-face--front');
+      const back = card.querySelector('.pass-face--back');
+      if (front) front.setAttribute('aria-hidden', String(state.passFlipped));
+      if (back) back.setAttribute('aria-hidden', String(!state.passFlipped));
+    }
+    if (flipBtn) {
+      flipBtn.setAttribute('aria-pressed', String(state.passFlipped));
+    }
+    if (flipLabel) {
+      flipLabel.textContent = state.passFlipped ? 'SHOW NFC PASS' : 'SHOW QR CODE';
+    }
+  };
+
+  const togglePassFlip = (evt) => {
+    setPassFlipped(!state.passFlipped);
+    if (evt) fireInteraction(evt, false);
+    else haptic(12);
+  };
+
+  const openQrDialog = (evt) => {
+    if (evt) fireInteraction(evt, false);
+    else haptic(12);
+    initQrChips();
+    renderQrTarget(state.qrTargetKey);
+    setPassFlipped(true);
+    if (typeof qrDialog.showModal === 'function') {
+      if (!qrDialog.open) qrDialog.showModal();
+    } else {
+      qrDialog.setAttribute('open', '');
+    }
+  };
+
+  const closeQrDialog = () => {
+    if (typeof qrDialog.close === 'function') {
+      if (qrDialog.open) qrDialog.close();
+    } else {
+      qrDialog.removeAttribute('open');
+    }
+  };
+
+  const triggerDrsWarp = (evt) => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    fireInteraction(evt, true);
+    revRpmBar(15, true);
+    setTimeout(() => spawnSlashFx(w * 0.28, h * 0.34, true), 90);
+    setTimeout(() => spawnSlashFx(w * 0.72, h * 0.52, true), 190);
+    setTimeout(() => spawnSlashFx(w * 0.5, h * 0.24, true), 290);
+    triggerStreamSurge(w * 0.5, h * 0.45, 2.2);
+    showToast('DRS WARP // 358 KM/H OVERDRIVE');
+  };
+
+  const shareCard = async (evt) => {
+    fireInteraction(evt, false);
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: `${PROFILE.fullName} // CAR #00`,
+          text: `${PROFILE.fullName} (${PROFILE.handle}) — APEX RESTRICTION NFC Digital Card`,
+          url: PROFILE.cardUrl
+        });
+        showToast('CARD SHARED // SIGNAL SENT');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    copyText(PROFILE.cardUrl, 'Card URL copied to clipboard');
+  };
+
+  const initSwipeTabs = () => {
+    const shell = document.getElementById('main-cockpit');
+    if (!shell) return;
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+
+    shell.addEventListener('touchstart', (e) => {
+      if (qrDialog.open || e.touches.length !== 1) {
+        tracking = false;
+        return;
+      }
+      if (e.target instanceof Element && e.target.closest('input, textarea, select, .ticker')) {
+        tracking = false;
+        return;
+      }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+
+    shell.addEventListener('touchend', (e) => {
+      if (!tracking || e.changedTouches.length !== 1) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = Math.abs(e.changedTouches[0].clientY - startY);
+      if (Math.abs(dx) < 55 || dy >= 40) return;
+      const idx = TAB_ORDER.indexOf(state.activeTab);
+      const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+      if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+        activateTab(TAB_ORDER[nextIdx], null);
+      }
+    }, { passive: true });
+  };
+
+  const initKeyboardShortcuts = () => {
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.target instanceof Element && e.target.closest('input, textarea, select, [contenteditable="true"]')) return;
+
+      const key = e.key.toLowerCase();
+      if (qrDialog.open) {
+        if (key === 'q') {
+          e.preventDefault();
+          closeQrDialog();
+        } else if (key === 'f') {
+          e.preventDefault();
+          togglePassFlip(null);
+        }
+        return;
+      }
+
+      if (key === '1') {
+        activateTab('grid', null);
+      } else if (key === '2') {
+        activateTab('garage', null);
+      } else if (key === '3') {
+        activateTab('telemetry', null);
+      } else if (key === 'q') {
+        e.preventDefault();
+        openQrDialog(null);
+      } else if (key === 'w') {
+        e.preventDefault();
+        triggerDrsWarp(null);
+      }
+    });
+  };
+
   const wireEvents = () => {
     // Interactive Crest
     const crestBtn = document.getElementById('crest-btn');
@@ -1281,34 +1541,29 @@
     // Garage & Dock Actions
     document.getElementById('garage-vcf-btn').addEventListener('click', downloadVCard);
     document.getElementById('dock-vcf').addEventListener('click', downloadVCard);
-
-    document.getElementById('dock-copy').addEventListener('click', (e) => {
-      fireInteraction(e, false);
-      const url = PROFILE.cardUrl;
-      copyText(url, 'Card URL copied to clipboard');
-    });
-
-    document.getElementById('dock-qr').addEventListener('click', (e) => {
-      fireInteraction(e, false);
-      initQrChips();
-      renderQrTarget(state.qrTargetKey);
-      if (typeof qrDialog.showModal === 'function') {
-        qrDialog.showModal();
-      } else {
-        qrDialog.setAttribute('open', '');
-      }
-    });
-
-    document.getElementById('qr-close-btn').addEventListener('click', () => {
-      if (typeof qrDialog.close === 'function') qrDialog.close();
-      else qrDialog.removeAttribute('open');
-    });
+    document.getElementById('dock-copy').addEventListener('click', shareCard);
+    document.getElementById('dock-qr').addEventListener('click', openQrDialog);
+    document.getElementById('qr-close-btn').addEventListener('click', closeQrDialog);
 
     qrDialog.addEventListener('click', (e) => {
-      if (e.target === qrDialog && typeof qrDialog.close === 'function') {
-        qrDialog.close();
-      }
+      if (e.target === qrDialog) closeQrDialog();
     });
+
+    // 3D Wallet Pass Flip Controls
+    const passCard = document.getElementById('pass-card');
+    const passFlipBtn = document.getElementById('pass-flip-btn');
+    if (passCard) {
+      passCard.addEventListener('click', togglePassFlip);
+      passCard.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          togglePassFlip(null);
+        }
+      });
+    }
+    if (passFlipBtn) {
+      passFlipBtn.addEventListener('click', togglePassFlip);
+    }
 
     document.getElementById('qr-copy-btn').addEventListener('click', (e) => {
       fireInteraction(e, false);
@@ -1332,23 +1587,14 @@
     });
 
     // DRS WARP 3-Slash Overdrive
-    document.getElementById('dock-warp').addEventListener('click', (e) => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      fireInteraction(e, true);
-      revRpmBar(15, true);
-      setTimeout(() => spawnSlashFx(w * 0.28, h * 0.34, true), 90);
-      setTimeout(() => spawnSlashFx(w * 0.72, h * 0.52, true), 190);
-      setTimeout(() => spawnSlashFx(w * 0.5, h * 0.24, true), 290);
-      triggerStreamSurge(w * 0.5, h * 0.45, 2.2);
-      showToast('DRS WARP // 358 KM/H OVERDRIVE');
-    });
+    document.getElementById('dock-warp').addEventListener('click', triggerDrsWarp);
 
     // Livery Switcher
     const liveryBtns = Array.from(document.querySelectorAll('[data-livery-pick]'));
     liveryBtns.forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const pick = btn.dataset.liveryPick;
+        if (!LIVERIES.includes(pick)) return;
         document.documentElement.setAttribute('data-livery', pick);
         liveryBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
         fireInteraction(e, false);
@@ -1393,7 +1639,7 @@
   /* =========================================================================
    * 11b. DESIGN ENHANCEMENTS (tilt, spotlight, clock, ticker, reveal, livery)
    * ========================================================================= */
-  const LIVERIES = Object.freeze(['zenin', 'circuit', 'titanium']);
+  const LIVERIES = Object.freeze(['zenin', 'circuit', 'titanium', 'phantom']);
   const LIVERY_KEY = 'hcdang-livery';
 
   const restoreLivery = () => {
@@ -1463,7 +1709,7 @@
 
   const initSpotlight = () => {
     document.addEventListener('pointermove', (e) => {
-      const target = e.target instanceof Element ? e.target.closest('.social-card, .dossier-card, .vault-card') : null;
+      const target = e.target instanceof Element ? e.target.closest('.social-card, .dossier-card, .project-card, .vault-card') : null;
       if (!target) return;
       const r = target.getBoundingClientRect();
       target.style.setProperty('--mx', `${e.clientX - r.left}px`);
@@ -1499,7 +1745,7 @@
   };
 
   const initReveal = () => {
-    const nodes = document.querySelectorAll('.hero-card, .ticker, .tab-nav, .social-card, .dossier-card, .vault-card, .site-footer');
+    const nodes = document.querySelectorAll('.hero-card, .ticker, .tab-nav, .social-card, .dossier-card, .project-card, .vault-card, .site-footer');
     if (REDUCED_MOTION || !('IntersectionObserver' in window)) return;
     nodes.forEach((n, i) => {
       n.classList.add('reveal');
@@ -1537,12 +1783,36 @@
     if (y) y.textContent = String(new Date().getFullYear());
   };
 
+  const registerServiceWorker = () => {
+    if (
+      'serviceWorker' in navigator &&
+      (window.location.protocol === 'https:' ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1')
+    ) {
+      let scriptUrl = './sw.js';
+      if (window.trustedTypes && typeof window.trustedTypes.createPolicy === 'function') {
+        const swPolicy = window.trustedTypes.createPolicy('nfc-sw-policy', {
+          createScriptURL: (input) => {
+            if (input !== './sw.js') throw new TypeError('Blocked untrusted service worker URL');
+            return input;
+          }
+        });
+        scriptUrl = swPolicy.createScriptURL('./sw.js');
+      }
+      navigator.serviceWorker.register(scriptUrl).catch(() => {});
+    }
+  };
+
   /* =========================================================================
    * 12. BOOTSTRAP
    * ========================================================================= */
   renderSocialGrid();
+  renderProjects();
   renderVault();
   initTabs();
+  initSwipeTabs();
+  initKeyboardShortcuts();
   wireEvents();
   initColumns();
   revRpmBar(4, false);
@@ -1558,4 +1828,5 @@
   initReveal();
   initNameGlitch();
   initYear();
+  registerServiceWorker();
 })();

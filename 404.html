@@ -3,28 +3,170 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' https://bentoexploit.github.io; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#07080d">
   <meta name="robots" content="noindex">
   <meta http-equiv="refresh" content="3; url=https://bentoexploit.github.io/nfc-social-ac/">
   <title>Off Track // Returning to Pit — CAR #00</title>
   <link rel="icon" href="https://bentoexploit.github.io/nfc-social-ac/favicon.svg" type="image/svg+xml">
   <style>
-    *{box-sizing:border-box;margin:0}
-    body{min-height:100dvh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 30%,#1a0b14 0%,#07080d 60%);color:#f2f4f8;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:center}
-    .card{max-width:380px;width:100%;padding:32px 24px;border-radius:20px;background:rgba(12,14,22,.9);border:1px solid rgba(255,255,255,.1);box-shadow:0 0 0 1px rgba(255,45,85,.25),0 20px 50px rgba(0,0,0,.6)}
-    .code{font:900 4.5rem/1 "Arial Black",Arial,sans-serif;background:linear-gradient(135deg,#ff2d55,#00e5a0);-webkit-background-clip:text;background-clip:text;color:transparent}
-    .kicker{margin-top:10px;font:700 .72rem/1.4 ui-monospace,monospace;letter-spacing:.16em;color:#00e5a0}
-    p{margin-top:12px;color:#a7adbb;font-size:.92rem;line-height:1.5}
-    a{display:inline-block;margin-top:22px;padding:13px 22px;border-radius:12px;background:#ff2d55;color:#fff;font-weight:700;letter-spacing:.08em;text-decoration:none}
-    a:hover{filter:brightness(1.1)}
+    * { box-sizing: border-box; margin: 0; }
+    :root {
+      --bg: #07080d;
+      --surface: rgba(12, 14, 22, 0.92);
+      --crimson: #ff2d55;
+      --jade: #00e5a0;
+      --text: #f2f4f8;
+      --muted: #9aa2b4;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(600px circle at 50% 18%, rgba(255, 45, 85, 0.14), transparent 60%),
+        radial-gradient(520px circle at 80% 85%, rgba(0, 229, 160, 0.09), transparent 58%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        var(--bg);
+      background-size: auto, auto, 28px 28px, 28px 28px, auto;
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      text-align: center;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card {
+      position: relative;
+      max-width: 400px;
+      width: 100%;
+      padding: 36px 28px 30px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(18, 21, 33, 0.95), var(--surface));
+      border: 1px solid var(--border);
+      box-shadow:
+        0 0 0 1px rgba(255, 45, 85, 0.18),
+        0 24px 64px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--crimson), var(--jade), transparent);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(255, 45, 85, 0.1);
+      border: 1px solid rgba(255, 45, 85, 0.28);
+      font: 700 0.68rem/1 ui-monospace, "SFMono-Regular", Menlo, monospace;
+      letter-spacing: 0.16em;
+      color: #ff6b86;
+      text-transform: uppercase;
+    }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--crimson);
+      box-shadow: 0 0 8px var(--crimson);
+    }
+    .code {
+      margin-top: 18px;
+      font: 900 4.75rem/0.95 "Arial Black", Arial, sans-serif;
+      letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #ffffff 10%, var(--crimson) 58%, var(--jade) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .kicker {
+      margin-top: 12px;
+      font: 700 0.72rem/1.4 ui-monospace, "SFMono-Regular", Menlo, monospace;
+      letter-spacing: 0.18em;
+      color: var(--jade);
+      text-transform: uppercase;
+    }
+    p {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+    .progress {
+      margin: 22px auto 0;
+      height: 3px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--crimson), var(--jade));
+      transform-origin: left center;
+      animation: pitReturn 3s linear forwards;
+    }
+    @keyframes pitReturn {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px 22px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--crimson), #d91b42);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font: 700 0.8rem/1 ui-monospace, "SFMono-Regular", Menlo, monospace;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      box-shadow: 0 10px 28px rgba(255, 45, 85, 0.28);
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .cta:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .cta:focus-visible {
+      outline: 2px solid var(--jade);
+      outline-offset: 3px;
+    }
+    .foot {
+      margin-top: 18px;
+      font: 600 0.66rem/1.4 ui-monospace, "SFMono-Regular", Menlo, monospace;
+      letter-spacing: 0.14em;
+      color: rgba(154, 162, 180, 0.65);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .progress-bar { animation: none; }
+      .cta { transition: none; }
+    }
   </style>
 </head>
 <body>
   <main class="card">
+    <div class="pill"><span class="dot" aria-hidden="true"></span>CAR #00 // TRACK LIMITS</div>
     <div class="code">404</div>
     <div class="kicker">OFF TRACK // RETURNING TO PIT</div>
-    <p>This lap doesn't exist. Redirecting you to the NFC card in 3 seconds&hellip;</p>
-    <a href="https://bentoexploit.github.io/nfc-social-ac/">BOX BOX — GO NOW</a>
+    <p>This lap doesn't exist. Rerouting telemetry to the NFC digital card in 3 seconds&hellip;</p>
+    <div class="progress" aria-hidden="true"><div class="progress-bar"></div></div>
+    <a class="cta" href="https://bentoexploit.github.io/nfc-social-ac/">BOX BOX — RETURN TO GRID</a>
+    <div class="foot">APEX RESTRICTION // SAME-ORIGIN SECURE</div>
   </main>
 </body>
 </html>
