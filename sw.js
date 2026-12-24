@@ -1,12 +1,13 @@
 'use strict';
 
-const CACHE_NAME = 'car00-nfc-v1';
+const CACHE_NAME = 'car00-nfc-v2';
 
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './fonts.css',
+  './text-fx.js',
   './app.js',
   './favicon.svg',
   './icon-maskable.svg',

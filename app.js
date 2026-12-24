@@ -6,7 +6,12 @@
    * GitHub Pages can't send X-Frame-Options / frame-ancestors headers, so the
    * card refuses to render inside any foreign frame and breaks out instead.
    * ========================================================================= */
-  if (window.top !== window.self) {
+  const host = window.location.hostname;
+  const isPreviewHost =
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.endsWith('.run.app');
+  if (window.top !== window.self && !isPreviewHost) {
     document.documentElement.replaceChildren();
     try { window.top.location.replace(window.self.location.href); } catch { /* cross-origin: stay blank */ }
     return;
@@ -1325,7 +1330,8 @@
 
   const runBootIntro = () => {
     const intro = document.getElementById('boot-intro');
-    if (!intro || REDUCED_MOTION) {
+    const skipIntro = new URLSearchParams(window.location.search).get('autostart') === '1';
+    if (!intro || REDUCED_MOTION || skipIntro) {
       if (intro) intro.remove();
       return;
     }
@@ -1804,6 +1810,121 @@
     }
   };
 
+  const initClickableTextFx = () => {
+    const fx = window.TextFx;
+    if (!fx || REDUCED_MOTION) return;
+
+    const active = new WeakMap();
+    const cooldowns = new WeakMap();
+    const SCRAMBLE_MS = 270;
+    const COOLDOWN_MS = 320;
+
+    const stopScramble = (textEl, restore = true) => {
+      const job = active.get(textEl);
+      if (!job) return;
+      cancelAnimationFrame(job.raf);
+      clearTimeout(job.timer);
+      active.delete(textEl);
+      if (restore && textEl.textContent === job.lastWritten) {
+        textEl.textContent = job.original;
+      }
+      textEl.classList.remove('is-text-touch');
+    };
+
+    const runScramble = (textEl) => {
+      if (!textEl || !textEl.isConnected) return;
+      // Avoid touching containers with nested elements (except text-only controls)
+      if (textEl.childElementCount > 0) return;
+
+      const now = performance.now();
+      const last = cooldowns.get(textEl) || 0;
+      if (now - last < COOLDOWN_MS) return;
+      cooldowns.set(textEl, now);
+
+      stopScramble(textEl, true);
+
+      const original = textEl.textContent || '';
+      if (original.trim().length < 2) return;
+
+      textEl.classList.remove('is-text-touch');
+      void textEl.offsetWidth;
+      textEl.classList.add('is-text-touch');
+
+      const start = performance.now();
+      let tick = 1;
+      const job = {
+        original,
+        lastWritten: original,
+        raf: 0,
+        timer: 0
+      };
+      active.set(textEl, job);
+
+      job.timer = setTimeout(() => stopScramble(textEl, true), SCRAMBLE_MS + 140);
+
+      const step = (ts) => {
+        if (active.get(textEl) !== job || !textEl.isConnected) return;
+        // If application code updated text externally, abort immediately without clobbering
+        if (textEl.textContent !== job.lastWritten) {
+          clearTimeout(job.timer);
+          active.delete(textEl);
+          textEl.classList.remove('is-text-touch');
+          return;
+        }
+
+        const progress = Math.min(1, (ts - start) / SCRAMBLE_MS);
+        tick += 1;
+        const nextText = fx.computeScrambleFrame(original, progress, tick);
+        textEl.textContent = nextText;
+        job.lastWritten = nextText;
+
+        if (progress < 1) {
+          job.raf = requestAnimationFrame(step);
+        } else {
+          clearTimeout(job.timer);
+          active.delete(textEl);
+          setTimeout(() => textEl.classList.remove('is-text-touch'), 60);
+        }
+      };
+
+      job.raf = requestAnimationFrame(step);
+    };
+
+    // Track last entered control so moving between children inside the same link doesn't re-trigger
+    let lastControl = null;
+
+    document.addEventListener('pointerover', (e) => {
+      if (e.pointerType === 'touch') return;
+      const resolved = fx.resolveClickableTextTarget(e.target instanceof Element ? e.target : null);
+      if (!resolved) {
+        lastControl = null;
+        return;
+      }
+      if (resolved.control === lastControl) return;
+      lastControl = resolved.control;
+
+      // Defer one micro-frame so element-level pointerenter hooks (e.g. email reveal) run first
+      requestAnimationFrame(() => {
+        if (lastControl === resolved.control) {
+          runScramble(resolved.textEl);
+        }
+      });
+    }, { passive: true });
+
+    document.addEventListener('pointerout', (e) => {
+      if (!lastControl) return;
+      const related = e.relatedTarget instanceof Element ? e.relatedTarget : null;
+      if (related && lastControl.contains(related)) return;
+      lastControl = null;
+    }, { passive: true });
+
+    // Restore original text immediately before click handlers fire
+    document.addEventListener('pointerdown', (e) => {
+      const resolved = fx.resolveClickableTextTarget(e.target instanceof Element ? e.target : null);
+      if (resolved) stopScramble(resolved.textEl, true);
+    }, { capture: true, passive: true });
+  };
+
   /* =========================================================================
    * 12. BOOTSTRAP
    * ========================================================================= */
@@ -1827,6 +1948,7 @@
   initTicker();
   initReveal();
   initNameGlitch();
+  initClickableTextFx();
   initYear();
   registerServiceWorker();
 })();

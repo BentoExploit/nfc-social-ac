@@ -2476,6 +2476,302 @@
     width: 13px;
     height: 13px;
   }
+  /* =========================================================================
+   * CLICKABLE TEXT CURSOR-TOUCH ANIMATIONS (Hover Katana Sweep + Chromatic Pulse)
+   * ========================================================================= */
+  @keyframes clickable-text-touch {
+    0% {
+      scale: 1;
+      text-shadow:
+        -3px 0 0 color-mix(in oklch, var(--accent-1) 95%, transparent),
+        3px 0 0 color-mix(in oklch, var(--accent-2) 95%, transparent);
+      filter: brightness(1.25);
+    }
+    40% {
+      scale: 1.04;
+      text-shadow:
+        2px 0 0 color-mix(in oklch, var(--accent-2) 88%, transparent),
+        -2px 0 0 color-mix(in oklch, var(--accent-1) 88%, transparent),
+        0 0 16px color-mix(in oklch, var(--accent-2) 52%, transparent);
+      filter: brightness(1.14);
+    }
+    100% {
+      scale: 1;
+      text-shadow: 0 0 12px color-mix(in oklch, var(--accent-2) 42%, transparent);
+      filter: brightness(1);
+    }
+  }
+
+  /* Base transition & razor-blade underline setup for clickable primary text */
+  .social-name,
+  .project-name,
+  .vault-name,
+  .dossier-label,
+  .tab-btn > span:not(.kbd-hint),
+  .stat-value,
+  .livery-name,
+  .dock-btn > span,
+  .summary-title,
+  .control-row .control-name,
+  label[for="speed-slider"].control-name,
+  .pass-flip-btn > span,
+  .pass-hint,
+  .crest-initials {
+    position: relative;
+    display: inline-block;
+    transform-origin: left center;
+    transition:
+      transform 0.24s var(--ease-snap),
+      color 0.2s ease,
+      letter-spacing 0.24s var(--ease-fast),
+      text-shadow 0.24s ease;
+  }
+
+  .tab-btn > span:not(.kbd-hint),
+  .livery-name,
+  .dock-btn > span,
+  .pass-flip-btn > span,
+  .crest-initials {
+    transform-origin: center center;
+  }
+
+  /* Ensure clipped single-line titles reserve room for the bottom razor slash */
+  .project-name,
+  .dossier-label {
+    padding-bottom: 2px;
+  }
+
+  /* Glowing katana-slash underline on clickable text */
+  .social-name::after,
+  .project-name::after,
+  .vault-name::after,
+  .dossier-label::after,
+  .tab-btn > span:not(.kbd-hint)::after,
+  .stat-value::after,
+  .livery-name::after,
+  .dock-btn > span::after,
+  .summary-title::after,
+  .control-row .control-name::after,
+  label[for="speed-slider"].control-name::after,
+  .pass-flip-btn > span::after,
+  .pass-hint::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1.5px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-1) 0%, #ffffff 48%, var(--accent-2) 100%);
+    box-shadow: 0 0 10px color-mix(in oklch, var(--accent-2) 70%, transparent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.28s var(--ease-fast), opacity 0.18s ease;
+  }
+
+  .project-name::after,
+  .dossier-label::after {
+    bottom: 0;
+  }
+
+  /* Brand-tinted underline for social & project links */
+  .social-main-link .social-name::after,
+  .project-card .project-name::after {
+    background: linear-gradient(90deg, var(--brand-color, var(--accent-1)) 0%, #ffffff 55%, var(--accent-2) 100%);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--brand-color, #14f195) 75%, transparent);
+  }
+
+  /* Direct text-only buttons (.mini-action-btn, .qr-chip, .action-btn) */
+  .mini-action-btn,
+  .qr-chip,
+  .action-btn {
+    transition:
+      border-color 0.18s ease,
+      background 0.18s ease,
+      color 0.18s ease,
+      letter-spacing 0.22s var(--ease-fast),
+      text-shadow 0.22s ease,
+      filter 0.18s ease,
+      transform 0.18s var(--ease-snap);
+  }
+
+  /* Secondary clickable text response */
+  .social-sub,
+  .dossier-kicker,
+  .stat-label,
+  .livery-desc,
+  .control-hint,
+  .project-desc,
+  .vault-spec,
+  .vault-desc,
+  .crest-num {
+    transition: color 0.2s ease, transform 0.22s var(--ease-fast);
+  }
+
+  /* Hover / Focus-Visible active animations (fine pointers + keyboard focus) */
+  @media (hover: hover) {
+    /* Left-aligned list & card clickable titles: kinetic slide right + razor underline + glow */
+    .social-main-link:hover .social-name,
+    .social-main-link:focus-visible .social-name,
+    .vault-card:hover .vault-name,
+    .vault-card:focus-visible .vault-name,
+    .stat-chip:hover .stat-value,
+    .stat-chip:focus-visible .stat-value,
+    .security-summary:hover .summary-title,
+    .security-summary:focus-visible .summary-title,
+    .control-row:hover .control-name,
+    label[for="speed-slider"].control-name:hover {
+      transform: translateX(4px);
+      color: #ffffff;
+      letter-spacing: 0.065em;
+      text-shadow: 0 0 14px color-mix(in oklch, var(--accent-2) 55%, transparent);
+    }
+
+    /* Tighter tracking on narrow single-line ellipsis titles to avoid clipping */
+    .project-card:hover .project-name,
+    .project-card:focus-visible .project-name {
+      transform: translateX(4px);
+      color: #ffffff;
+      letter-spacing: 0.048em;
+      text-shadow: 0 0 14px color-mix(in srgb, var(--brand-color, #14f195) 68%, transparent);
+    }
+
+    .dossier-card:hover .dossier-label,
+    .dossier-card:focus-visible .dossier-label {
+      transform: translateX(3px);
+      color: #ffffff;
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 14px color-mix(in oklch, var(--accent-2) 55%, transparent);
+    }
+
+    .social-main-link:hover .social-name,
+    .social-main-link:focus-visible .social-name {
+      text-shadow: 0 0 14px color-mix(in srgb, var(--brand-color, #14f195) 68%, transparent);
+    }
+
+    /* Centered clickable text: micro-lift + tracking expansion + glow */
+    .tab-btn:hover > span:not(.kbd-hint),
+    .tab-btn:focus-visible > span:not(.kbd-hint),
+    .livery-btn:hover .livery-name,
+    .livery-btn:focus-visible .livery-name,
+    .dock-btn:hover > span,
+    .dock-btn:focus-visible > span,
+    .pass-flip-btn:hover > span,
+    .pass-flip-btn:focus-visible > span,
+    .pass-card:hover .pass-hint,
+    .pass-card:focus-visible .pass-hint {
+      transform: translateY(-1.5px);
+      letter-spacing: 0.11em;
+      text-shadow: 0 0 12px color-mix(in oklch, var(--accent-2) 55%, transparent);
+    }
+
+    .crest-btn:hover .crest-initials,
+    .crest-btn:focus-visible .crest-initials {
+      transform: scale(1.07);
+      color: #ffffff;
+      text-shadow:
+        -2px 0 0 color-mix(in oklch, var(--accent-1) 80%, transparent),
+        2px 0 0 color-mix(in oklch, var(--accent-2) 80%, transparent),
+        0 0 14px color-mix(in oklch, var(--accent-2) 50%, transparent);
+    }
+
+    .crest-btn:hover .crest-num,
+    .crest-btn:focus-visible .crest-num {
+      transform: translateY(-1px);
+      color: var(--accent-2);
+    }
+
+    /* Reveal the katana razor underline on hover / focus */
+    .social-main-link:hover .social-name::after,
+    .social-main-link:focus-visible .social-name::after,
+    .project-card:hover .project-name::after,
+    .project-card:focus-visible .project-name::after,
+    .vault-card:hover .vault-name::after,
+    .vault-card:focus-visible .vault-name::after,
+    .dossier-card:hover .dossier-label::after,
+    .dossier-card:focus-visible .dossier-label::after,
+    .tab-btn:hover > span:not(.kbd-hint)::after,
+    .tab-btn:focus-visible > span:not(.kbd-hint)::after,
+    .stat-chip:hover .stat-value::after,
+    .stat-chip:focus-visible .stat-value::after,
+    .livery-btn:hover .livery-name::after,
+    .livery-btn:focus-visible .livery-name::after,
+    .dock-btn:hover > span::after,
+    .dock-btn:focus-visible > span::after,
+    .security-summary:hover .summary-title::after,
+    .security-summary:focus-visible .summary-title::after,
+    .control-row:hover .control-name::after,
+    label[for="speed-slider"].control-name:hover::after,
+    .pass-flip-btn:hover > span::after,
+    .pass-flip-btn:focus-visible > span::after,
+    .pass-card:hover .pass-hint::after,
+    .pass-card:focus-visible .pass-hint::after {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    /* Keep high contrast on light-background buttons (Phantom DRS WARP, active QR chip, Primary Action) */
+    html[data-livery="phantom"] .dock-btn--warp:hover > span,
+    html[data-livery="phantom"] .dock-btn--warp:focus-visible > span {
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    html[data-livery="phantom"] .dock-btn--warp > span::after {
+      background: linear-gradient(90deg, #07090f 0%, #334155 100%);
+      box-shadow: none;
+    }
+
+    .mini-action-btn:hover,
+    .mini-action-btn:focus-visible,
+    .qr-chip:hover,
+    .qr-chip:focus-visible,
+    .action-btn:hover,
+    .action-btn:focus-visible {
+      letter-spacing: 0.12em;
+    }
+
+    .mini-action-btn:hover,
+    .mini-action-btn:focus-visible,
+    .action-btn--secondary:hover,
+    .action-btn--secondary:focus-visible {
+      text-shadow: 0 0 12px color-mix(in oklch, var(--accent-2) 55%, transparent);
+    }
+
+    /* Secondary clickable sub-labels shift & brighten subtly */
+    .social-main-link:hover .social-sub,
+    .dossier-card:hover .dossier-kicker,
+    .stat-chip:hover .stat-label,
+    .control-row:hover .control-hint,
+    .project-card:hover .project-desc,
+    .vault-card:hover .vault-desc {
+      color: var(--text-primary);
+      transform: translateX(3px);
+    }
+
+    .livery-btn:hover .livery-desc {
+      color: var(--text-secondary);
+      transform: translateY(-1px);
+    }
+
+    .boot-intro:hover .boot-skip {
+      color: var(--accent-2);
+      letter-spacing: 0.24em;
+      transition: color 0.2s ease, letter-spacing 0.24s var(--ease-fast);
+    }
+  }
+
+  /* Triggered by JS on pointer contact for chromatic glitch slash flash */
+  .is-text-touch {
+    animation: clickable-text-touch 0.3s var(--ease-fast) 1;
+  }
+
+  html[data-livery="phantom"] .dock-btn--warp .is-text-touch,
+  .action-btn--primary.is-text-touch,
+  .qr-chip[aria-pressed="true"].is-text-touch {
+    animation: none;
+  }
 }
 
 @layer utilities {
@@ -2483,5 +2779,6 @@
     .reveal { opacity: 1 !important; translate: none !important; }
     .hero-card { transform: none !important; }
     .ticker-track { animation: none !important; flex-wrap: wrap; width: auto; justify-content: center; }
+    .is-text-touch { animation: none !important; }
   }
 }
